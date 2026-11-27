@@ -1,0 +1,76 @@
+<!-- documento principal html: define la estructura de la página web helados -->
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fff9f2">
+  <meta name="description" content="Helados artesanales naturales: descubre nuestros sabores y haz tu pedido por WhatsApp.">
+  <title>web helados | sabores artesanales</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- encabezado: logo y navegación principal -->
+  <header class="encabezado">
+    <nav class="navegacion">
+      <a class="logo" href="#inicio">web<span>helados</span></a>
+      <ul class="enlaces-navegacion">
+        <li><a href="#inicio">inicio</a></li>
+        <li><a href="#sabores">sabores</a></li>
+        <li><a href="#" id="boton-contacto" class="enlace-contacto">contacto</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- sección hero: imagen de portada -->
+    <section id="inicio" class="hero">
+      <div class="hero-fondo">
+        <img src="./imagenes/helado_inisio.jpg" alt="helados artesanales" class="hero-imagen">
+      </div>
+      <div class="hero-contenido">
+        <span class="hero-etiqueta">hechos a mano, todos los días</span>
+        <h2>un momento dulce,<br>hecho con amor</h2>
+        <p>helados artesanales cremosos y naturales, con sabores que saben a casa.</p>
+        <a href="#sabores" class="boton">descubre nuestros sabores</a>
+      </div>
+    </section>
+
+    <!-- sección sabores: estado de carga y contenedor de tarjetas de productos -->
+    <section id="sabores" class="seccion">
+      <div class="cabecera-seccion">
+        <span class="etiqueta">nuestra carta</span>
+        <h2>nuestros sabores</h2>
+        <p>elige tu favorito o anímate a probar algo nuevo.</p>
+      </div>
+      <p id="estado-productos" class="estado">cargando sabores...</p>
+      <div id="lista-productos" class="productos"></div>
+    </section>
+  </main>
+
+  <dialog id="modal-contacto" class="modal-contacto">
+    <button id="cerrar-contacto" class="cerrar-contacto" type="button" aria-label="cerrar">&times;</button>
+    <span class="etiqueta">estamos aquí para ti</span>
+    <h2>escríbenos</h2>
+    <p class="modal-descripcion">escanea el código y abrimos un chat de whatsapp, o elige tu red favorita.</p>
+    <img src="./imagenes/qr-whatsapp.png" alt="código QR de whatsapp" class="modal-qr">
+    <ul class="redes-contacto">
+      <li class="red-correo">correo: contacto@webhelados.com</li>
+      <li><a href="https://wa.me/573159959845" target="_blank" rel="noopener" data-red="whatsapp">whatsapp: +57 315 995 9845</a></li>
+      <li><a href="https://www.facebook.com/webhelados" target="_blank" rel="noopener" data-red="facebook">facebook: @webhelados</a></li>
+      <li><a href="https://www.tiktok.com/@webhelados" target="_blank" rel="noopener" data-red="tiktok">tiktok: @webhelados</a></li>
+      <li><a href="https://www.instagram.com/webhelados" target="_blank" rel="noopener" data-red="instagram">instagram: @webhelados</a></li>
+    </ul>
+  </dialog>
+
+  <!-- pie de página: derechos reservados -->
+  <footer class="pie">
+    <span class="pie-logo">web helados</span>
+    <p>artesanales, frescos y hechos para compartir.</p>
+    <p class="pie-copy">&copy; 2026 web helados. todos los derechos reservados.</p>
+  </footer>
+
+  <!-- script principal del frontend -->
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "web-helados-backend",
+  "version": "1.0.0",
+  "description": "backend básico para web helados",
+  "main": "servidor.js",
+  "scripts": {
+    "start": "node servidor.js",
+    "dev": "node --watch servidor.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "sqlite3": "^5.1.7"
+  }
+}
