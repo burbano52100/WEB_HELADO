@@ -1,23 +1,23 @@
-/* lista de sabores: para cambiar un sabor, su precio o su color, edita solo esta lista */
+/* lista de sabores: para cambiar un sabor, su precio, su color o su imagen, edita solo esta lista */
 const productos = [
-  { nombre: "Vainilla", descripcion: "Helado clásico de vainilla natural.", precio: 8000, color: "#ecc86f" },
-  { nombre: "Chocolate", descripcion: "Helado intenso de chocolate artesanal.", precio: 9000, color: "#7b4a32" },
-  { nombre: "Cookies & Cream", descripcion: "Crema suave con trozos de galleta.", precio: 9500, color: "#5f5552" },
-  { nombre: "Arequipe", descripcion: "Dulce de leche cremoso y casero.", precio: 9500, color: "#c98a45" },
-  { nombre: "Café", descripcion: "Sabor a café tostado recién molido.", precio: 9000, color: "#8a5a3c" },
-  { nombre: "Fresa", descripcion: "Helado refrescante de fresa natural.", precio: 8500, color: "#ef6f86" },
-  { nombre: "Mango biche", descripcion: "Mango verde con sal, limón y ají.", precio: 9500, color: "#9cbf3b" },
-  { nombre: "Mango maduro", descripcion: "Helado tropical de mango maduro.", precio: 9500, color: "#f4a53a" },
-  { nombre: "Maracuyá", descripcion: "Frutal y ácido, con todo su aroma.", precio: 9500, color: "#eebb22" },
-  { nombre: "Limón cremoso", descripcion: "Cítrico refrescante con textura cremosa.", precio: 9000, color: "#b9d25a" },
-  { nombre: "Mora", descripcion: "Mora fresca y ligeramente ácida.", precio: 9000, color: "#7d3a6b" },
-  { nombre: "Frutos rojos", descripcion: "Mezcla de frutos rojos naturales.", precio: 9500, color: "#c4334f" },
-  { nombre: "Banano y mantequilla de maní", descripcion: "Banano maduro con mantequilla de maní.", precio: 10000, color: "#d9ac55" },
-  { nombre: "Menta con chispas de chocolate", descripcion: "Menta fresca con chispas de chocolate.", precio: 10000, color: "#6cc4a1" },
-  { nombre: "Ron con pasas", descripcion: "Ron añejo con pasas maceradas.", precio: 10500, color: "#a0663f" },
-  { nombre: "Pistacho", descripcion: "Pistacho tostado y finamente molido.", precio: 10500, color: "#93b464" },
-  { nombre: "Coco con panela", descripcion: "Coco rallado con dulce de panela.", precio: 10000, color: "#c9a26b" },
-  { nombre: "Cheesecake de frutos rojos", descripcion: "Cheesecake cremoso con frutos rojos.", precio: 11000, color: "#e0899b" }
+  { nombre: "Vainilla", descripcion: "Helado clásico de vainilla natural.", precio: 8000, color: "#ecc86f", imagen: "imagenes/sabores/vainilla.png" },
+  { nombre: "Chocolate", descripcion: "Helado intenso de chocolate artesanal.", precio: 9000, color: "#7b4a32", imagen: "imagenes/sabores/chocolate.png" },
+  { nombre: "Cookies & Cream", descripcion: "Crema suave con trozos de galleta.", precio: 9500, color: "#5f5552", imagen: "imagenes/sabores/cookies_cream.png" },
+  { nombre: "Arequipe", descripcion: "Dulce de leche cremoso y casero.", precio: 9500, color: "#c98a45", imagen: "imagenes/sabores/arequipe.png" },
+  { nombre: "Café", descripcion: "Sabor a café tostado recién molido.", precio: 9000, color: "#8a5a3c", imagen: "imagenes/sabores/cafe.png" },
+  { nombre: "Fresa", descripcion: "Helado refrescante de fresa natural.", precio: 8500, color: "#ef6f86", imagen: "imagenes/sabores/fresa.png" },
+  { nombre: "Mango biche", descripcion: "Mango verde con sal, limón y ají.", precio: 9500, color: "#9cbf3b", imagen: "imagenes/sabores/mango_biche.png" },
+  { nombre: "Mango maduro", descripcion: "Helado tropical de mango maduro.", precio: 9500, color: "#f4a53a", imagen: "imagenes/sabores/mango_maduro.png" },
+  { nombre: "Maracuyá", descripcion: "Frutal y ácido, con todo su aroma.", precio: 9500, color: "#eebb22", imagen: "imagenes/sabores/maracuya.png" },
+  { nombre: "Limón cremoso", descripcion: "Cítrico refrescante con textura cremosa.", precio: 9000, color: "#b9d25a", imagen: "imagenes/sabores/limon_cremoso.png" },
+  { nombre: "Mora", descripcion: "Mora fresca y ligeramente ácida.", precio: 9000, color: "#7d3a6b", imagen: "imagenes/sabores/mora.png" },
+  { nombre: "Frutos rojos", descripcion: "Mezcla de frutos rojos naturales.", precio: 9500, color: "#c4334f", imagen: "imagenes/sabores/frutos_rojos.png" },
+  { nombre: "Banano y mantequilla de maní", descripcion: "Banano maduro con mantequilla de maní.", precio: 10000, color: "#d9ac55", imagen: "imagenes/sabores/banano_mani.png" },
+  { nombre: "Menta con chispas de chocolate", descripcion: "Menta fresca con chispas de chocolate.", precio: 10000, color: "#6cc4a1", imagen: "imagenes/sabores/menta_chispas.png" },
+  { nombre: "Ron con pasas", descripcion: "Ron añejo con pasas maceradas.", precio: 10500, color: "#a0663f", imagen: "imagenes/sabores/ron_pasas.png" },
+  { nombre: "Pistacho", descripcion: "Pistacho tostado y finamente molido.", precio: 10500, color: "#93b464", imagen: "imagenes/sabores/pistacho.png" },
+  { nombre: "Coco con panela", descripcion: "Coco rallado con dulce de panela.", precio: 10000, color: "#c9a26b", imagen: "imagenes/sabores/coco_panela.png" },
+  { nombre: "Cheesecake de frutos rojos", descripcion: "Cheesecake cremoso con frutos rojos.", precio: 11000, color: "#e0899b", imagen: "imagenes/sabores/cheesecake_frutos_rojos.png" }
 ];
 
 /* renderiza las tarjetas de productos en el contenedor */
@@ -26,6 +26,20 @@ function mostrarproductos(lista_productos, productos) {
     const tarjeta = document.createElement("article");
     tarjeta.className = "tarjeta revelar";
     tarjeta.style.setProperty("--sabor", producto.color);
+
+    /* foto del helado sobre un círculo del color del sabor */
+    const foto = document.createElement("div");
+    foto.className = "tarjeta-foto";
+
+    const imagen = document.createElement("img");
+    imagen.className = "tarjeta-imagen";
+    imagen.src = producto.imagen;
+    imagen.alt = `helado de ${producto.nombre.toLowerCase()}`;
+    imagen.width = 400;
+    imagen.height = 400;
+    imagen.loading = "lazy";
+    imagen.decoding = "async";
+    foto.appendChild(imagen);
 
     const nombre = document.createElement("h3");
     nombre.textContent = producto.nombre;
@@ -37,7 +51,7 @@ function mostrarproductos(lista_productos, productos) {
     precio.className = "precio";
     precio.textContent = `$${producto.precio.toLocaleString("es-CO")}`;
 
-    tarjeta.append(nombre, descripcion, precio);
+    tarjeta.append(foto, nombre, descripcion, precio);
     lista_productos.appendChild(tarjeta);
   });
 }

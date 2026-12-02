@@ -420,6 +420,43 @@ button {
   opacity: 0.32;
 }
 
+/* foto del helado (imagenes/sabores) sobre un círculo suave del color del sabor */
+.tarjeta-foto {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 180px;
+  margin: -0.5rem 0 0.35rem;
+}
+
+.tarjeta-foto::before {
+  content: "";
+  position: absolute;
+  width: 136px;
+  height: 136px;
+  border-radius: 50%;
+  background: var(--sabor, var(--rosa));
+  opacity: 0.14;
+  transition: transform 0.6s var(--curva), opacity 0.4s ease;
+}
+
+.tarjeta-imagen {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+  transition: transform 0.6s var(--curva);
+}
+
+.tarjeta:hover .tarjeta-foto::before {
+  transform: scale(1.12);
+  opacity: 0.22;
+}
+
+.tarjeta:hover .tarjeta-imagen {
+  transform: translateY(-6px) rotate(-5deg) scale(1.05);
+}
+
 .tarjeta h3 {
   padding-right: 2rem;
   font-size: 1.25rem;
