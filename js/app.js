@@ -22,10 +22,12 @@ const productos = [
 
 /* renderiza las tarjetas de productos en el contenedor */
 function mostrarproductos(lista_productos, productos) {
-  productos.forEach((producto) => {
+  productos.forEach((producto, indice) => {
     const tarjeta = document.createElement("article");
     tarjeta.className = "tarjeta revelar";
     tarjeta.style.setProperty("--sabor", producto.color);
+    /* posición de la tarjeta: los helados saludan en orden al llegar a sabores */
+    tarjeta.style.setProperty("--orden", indice);
 
     /* foto del helado sobre un círculo del color del sabor */
     const foto = document.createElement("div");
@@ -33,6 +35,10 @@ function mostrarproductos(lista_productos, productos) {
 
     const imagen = document.createElement("img");
     imagen.className = "tarjeta-imagen";
+    /* la foto aparece suave cuando termina de cargar */
+    const mostrar = () => imagen.classList.add("cargada");
+    imagen.addEventListener("load", mostrar, { once: true });
+    imagen.addEventListener("error", mostrar, { once: true });
     imagen.src = producto.imagen;
     imagen.alt = `helado de ${producto.nombre.toLowerCase()}`;
     imagen.width = 400;
@@ -88,11 +94,187 @@ function activarencabezado() {
   actualizar();
 }
 
+/* detiene el desplazamiento animado que esté en curso */
+let detener_desplazamiento = () => {};
+
+/* desplaza la página hasta el destino: arranca suave, acelera y frena con calma */
+function desplazarhacia(destino, sin_animacion, alterminar) {
+  detener_desplazamiento();
+
+  const margen = parseFloat(getComputedStyle(destino).scrollMarginTop) || 0;
+  const inicio = window.scrollY;
+  const maximo = document.documentElement.scrollHeight - window.innerHeight;
+  const final = Math.min(Math.max(destino.getBoundingClientRect().top + inicio - margen, 0), maximo);
+  const distancia = final - inicio;
+
+  if (sin_animacion) {
+    window.scrollTo({ top: final, behavior: "instant" });
+    alterminar();
+    return;
+  }
+
+  /* más lejos tarda un poco más, entre 0.8 y 1.5 segundos */
+  const duracion = Math.min(Math.max(Math.abs(distancia), 800), 1500);
+  const suavizar = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const control = new AbortController();
+  let comienzo = null;
+  let cuadro = 0;
+
+  detener_desplazamiento = () => {
+    cancelAnimationFrame(cuadro);
+    control.abort();
+  };
+
+  /* si la persona usa la rueda o toca la pantalla, le devolvemos el control */
+  window.addEventListener("wheel", detener_desplazamiento, { passive: true, signal: control.signal });
+  window.addEventListener("touchstart", detener_desplazamiento, { passive: true, signal: control.signal });
+
+  const paso = (tiempo) => {
+    if (comienzo === null) comienzo = tiempo;
+    const progreso = Math.min((tiempo - comienzo) / duracion, 1);
+    window.scrollTo({ top: inicio + distancia * suavizar(progreso), behavior: "instant" });
+
+    if (progreso < 1) {
+      cuadro = requestAnimationFrame(paso);
+    } else {
+      control.abort();
+      alterminar();
+    }
+  };
+
+  cuadro = requestAnimationFrame(paso);
+}
+
+/* al llegar a sabores se destaca el título y los helados saludan uno tras otro */
+function destacarsabores(seccion) {
+  seccion.classList.remove("llegada");
+  void seccion.offsetWidth; /* reinicia la animación si ya se había mostrado */
+  seccion.classList.add("llegada");
+}
+
+/* los enlaces internos (inicio, sabores) llevan a su sección con animación */
+function activarnavegacion() {
+  const reducir_movimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  document.querySelectorAll('a[href^="#"]:not([href="#"])').forEach((enlace) => {
+    enlace.addEventListener("click", (evento) => {
+      const destino = document.querySelector(enlace.getAttribute("href"));
+      if (!destino) return;
+
+      evento.preventDefault();
+      desplazarhacia(destino, reducir_movimiento.matches, () => {
+        if (destino.id === "sabores") destacarsabores(destino);
+      });
+    });
+  });
+}
+
+/* titular de la portada: cada palabra aparece una tras otra (el texto sigue en el html) */
+function activartitular() {
+  const titulo = document.querySelector(".hero-contenido h1");
+  const partes = [...titulo.childNodes];
+  let indice = 0;
+
+  titulo.textContent = "";
+  partes.forEach((nodo) => {
+    if (nodo.nodeType !== Node.TEXT_NODE) {
+      titulo.appendChild(nodo);
+      return;
+    }
+    nodo.textContent.split(/(\s+)/).forEach((trozo) => {
+      if (!trozo) return;
+      if (/^\s+$/.test(trozo)) {
+        titulo.append(" ");
+        return;
+      }
+      const palabra = document.createElement("span");
+      palabra.className = "palabra";
+      palabra.textContent = trozo;
+      palabra.style.setProperty("--i", indice++);
+      titulo.appendChild(palabra);
+    });
+  });
+
+  titulo.classList.add("cinetico");
+}
+
+/* texto rotativo de la portada: "hoy se antoja ..." recorre la lista de productos,
+   cambiando el nombre del sabor cada pocos segundos */
+function activarrotativo() {
+  const palabra = document.querySelector(".rotativo");
+  const reducir_movimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let indice = 0;
+
+  const mostrar = () => {
+    const producto = productos[indice];
+    palabra.textContent = producto.nombre.toLowerCase();
+    /* reinicia la animación de entrada en cada cambio */
+    palabra.classList.remove("cambio");
+    void palabra.offsetWidth;
+    palabra.classList.add("cambio");
+    indice = (indice + 1) % productos.length;
+  };
+
+  mostrar();
+  /* si la persona pidió menos movimiento, el sabor se queda quieto */
+  if (!reducir_movimiento.matches) setInterval(mostrar, 2600);
+}
+
+/* marca en el menú la sección que se está viendo */
+function activarmenuactivo() {
+  if (!("IntersectionObserver" in window)) return;
+  const enlaces = document.querySelectorAll('.enlaces-navegacion a[href^="#"]');
+
+  const observador = new IntersectionObserver((entradas) => {
+    entradas
+      .filter((entrada) => entrada.isIntersecting)
+      .forEach((entrada) => {
+        enlaces.forEach((enlace) => {
+          if (enlace.getAttribute("href") === `#${entrada.target.id}`) {
+            enlace.setAttribute("aria-current", "location");
+          } else {
+            enlace.removeAttribute("aria-current");
+          }
+        });
+      });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+
+  document.querySelectorAll("section[id]").forEach((seccion) => observador.observe(seccion));
+}
+
+/* inclinación 3d suave de las tarjetas y luz que sigue al cursor (solo con ratón) */
+function activarinclinacion() {
+  const permitido = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+
+  document.querySelectorAll(".tarjeta").forEach((tarjeta) => {
+    tarjeta.addEventListener("pointermove", (evento) => {
+      if (!permitido.matches) return;
+      const area = tarjeta.getBoundingClientRect();
+      const x = (evento.clientX - area.left) / area.width - 0.5;
+      const y = (evento.clientY - area.top) / area.height - 0.5;
+      /* máximo 4 grados hacia cada lado */
+      tarjeta.style.setProperty("--giro-x", `${(-y * 8).toFixed(2)}deg`);
+      tarjeta.style.setProperty("--giro-y", `${(x * 8).toFixed(2)}deg`);
+      tarjeta.style.setProperty("--luz-x", `${((x + 0.5) * 100).toFixed(1)}%`);
+      tarjeta.style.setProperty("--luz-y", `${((y + 0.5) * 100).toFixed(1)}%`);
+    });
+
+    tarjeta.addEventListener("pointerleave", () => {
+      ["--giro-x", "--giro-y", "--luz-x", "--luz-y"].forEach((propiedad) => tarjeta.style.removeProperty(propiedad));
+    });
+  });
+}
+
 /* muestra los sabores, las animaciones y activa la ventana de contacto */
 document.addEventListener("DOMContentLoaded", () => {
   mostrarproductos(document.getElementById("lista-productos"), productos);
+  activartitular();
+  activarrotativo();
   activarrevelado();
   activarencabezado();
+  activarnavegacion();
+  activarmenuactivo();
+  activarinclinacion();
 
   /* año actual en el pie para que no quede desactualizado */
   document.getElementById("anio").textContent = new Date().getFullYear();
@@ -106,8 +288,21 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  cerrar_contacto.addEventListener("click", () => {
+  /* la ventana sale con una animación y se cierra cuando esta termina */
+  const cerrarcontacto = () => modal_contacto.classList.add("cerrando");
+
+  modal_contacto.addEventListener("animationend", (evento) => {
+    if (evento.target !== modal_contacto || evento.animationName !== "cerrar-modal") return;
     modal_contacto.close();
+    modal_contacto.classList.remove("cerrando");
+  });
+
+  cerrar_contacto.addEventListener("click", cerrarcontacto);
+
+  /* la tecla escape también cierra con la animación de salida */
+  modal_contacto.addEventListener("cancel", (evento) => {
+    evento.preventDefault();
+    cerrarcontacto();
   });
 
   /* cierra la ventana solo al hacer clic en el fondo oscuro, no en su relleno */
@@ -117,6 +312,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const fuera =
       evento.clientX < area.left || evento.clientX > area.right ||
       evento.clientY < area.top || evento.clientY > area.bottom;
-    if (fuera) modal_contacto.close();
+    if (fuera) cerrarcontacto();
   });
 });

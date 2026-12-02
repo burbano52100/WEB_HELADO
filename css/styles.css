@@ -7,6 +7,7 @@
   --tinta: #3b2a26;
   --suave: #7d6860;
   --linea: #f2e4dc;
+  --whatsapp: #25d366;
   --sombra: 0 12px 35px rgba(70, 40, 34, 0.09);
   --sombra-alta: 0 24px 50px rgba(70, 40, 34, 0.16);
   --radio: 18px;
@@ -67,6 +68,16 @@ button {
   outline-offset: 3px;
 }
 
+/* oculta un texto a la vista pero lo deja para lectores de pantalla */
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* encabezado */
 
 .encabezado {
@@ -82,6 +93,29 @@ button {
 .encabezado.desplazado {
   background: rgba(255, 249, 242, 0.97);
   box-shadow: 0 10px 30px rgba(70, 40, 34, 0.08);
+}
+
+/* barra de progreso de lectura: solo en navegadores con animaciones ligadas al
+   scroll y si la persona no pidió reducir el movimiento */
+.progreso {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .progreso {
+      display: block;
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--rosa), #f2a0a8);
+      transform-origin: left;
+      animation: progreso auto linear both;
+      animation-timeline: scroll(root);
+    }
+  }
 }
 
 .navegacion {
@@ -164,6 +198,15 @@ button {
   transform-origin: left;
 }
 
+/* sección que se está viendo (aria-current lo pone js/app.js) */
+.enlaces-navegacion a[aria-current] {
+  color: var(--rosa);
+}
+
+.enlaces-navegacion a[aria-current]::after {
+  transform: scaleX(1);
+}
+
 .enlaces-navegacion .enlace-contacto {
   position: relative;
   padding: 0.55rem 1.15rem;
@@ -193,6 +236,11 @@ button {
 .enlaces-navegacion .enlace-contacto:hover {
   background: var(--rosa-oscuro);
   transform: translateY(-2px);
+}
+
+.enlaces-navegacion .enlace-contacto:active {
+  transform: scale(0.95);
+  transition-duration: 0.1s;
 }
 
 /* portada */
@@ -264,6 +312,16 @@ button {
   animation: enfocar 1.1s var(--curva) 0.35s both;
 }
 
+/* titular cinético: js/app.js separa las palabras y cada una se enfoca tras la anterior */
+.hero-contenido h1.cinetico {
+  animation: none;
+}
+
+.palabra {
+  display: inline-block;
+  animation: enfocar 0.9s var(--curva) calc(0.35s + var(--i, 0) * 90ms) backwards;
+}
+
 .hero-contenido p {
   max-width: 520px;
   margin: 0 auto 1.75rem;
@@ -274,6 +332,18 @@ button {
 
 .hero-contenido .boton {
   animation: subir 0.8s var(--curva) 0.7s backwards;
+}
+
+/* flecha del botón de la portada: empuja hacia los sabores cuatro veces y se detiene */
+.hero-contenido .flecha {
+  display: inline-block;
+  margin-left: 0.3rem;
+  animation: empujar 1.6s ease-in-out 1.8s 4;
+  transition: transform 0.3s var(--curva);
+}
+
+.hero-contenido .boton:hover .flecha {
+  transform: translateY(3px);
 }
 
 .boton {
@@ -311,6 +381,132 @@ button {
 .boton:hover::after {
   transform: translateX(120%);
   transition: transform 0.8s var(--curva);
+}
+
+.boton:active {
+  transform: translateY(-1px) scale(0.97);
+  transition-duration: 0.1s;
+}
+
+/* portada: texto rotativo y segundo botón */
+
+/* línea "hoy se antoja ..." debajo del titular */
+.hero-contenido .hero-antojo {
+  max-width: none;
+  margin: 0 0 1rem;
+  font-family: var(--fuente-titulos);
+  font-variation-settings: "SOFT" 100;
+  font-size: clamp(1.15rem, 2.6vw, 1.6rem);
+  color: #ffffff;
+  animation-delay: 0.45s;
+}
+
+/* sabor que rota: texto plano, js/app.js solo cambia la palabra */
+.rotativo {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* cada cambio de sabor entra enfocándose */
+.rotativo.cambio {
+  animation: enfocar 0.6s var(--curva);
+}
+
+.hero-botones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+}
+
+.hero-contenido .boton-claro {
+  animation-delay: 0.8s;
+}
+
+/* variante clara del botón: transparente con borde blanco sobre la foto */
+.boton-claro {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(4px);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.65);
+  transition: transform 0.35s var(--curva), box-shadow 0.35s ease, background 0.3s ease, color 0.3s ease;
+}
+
+.boton-claro:hover {
+  background: #ffffff;
+  color: var(--rosa-oscuro);
+  box-shadow: inset 0 0 0 1.5px #ffffff, 0 18px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* ventajas: tres razones para elegirnos, justo debajo de la portada */
+
+.ventajas {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1.4rem;
+}
+
+.ventaja {
+  padding: 1.75rem 1.5rem;
+  text-align: center;
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  transition: transform 0.5s var(--curva), box-shadow 0.5s var(--curva);
+}
+
+.ventaja:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--sombra-alta);
+}
+
+/* burbuja del ícono: al pasar el cursor saluda igual que los helados */
+.ventaja-icono {
+  display: inline-grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 0.9rem;
+  border-radius: 50%;
+  background: var(--rosa-claro);
+  color: var(--rosa-oscuro);
+}
+
+.ventaja:hover .ventaja-icono {
+  animation: saludo 0.9s ease-in-out;
+}
+
+.ventaja-icono svg {
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* los trazos se dibujan solos cuando la tarjeta aparece (cada trazo tiene pathLength="1") */
+.ventaja-icono path {
+  stroke-dasharray: 1;
+}
+
+.ventaja.visible .ventaja-icono path {
+  animation: dibujar 1.6s var(--curva) calc(var(--retraso, 0ms) + 0.35s) backwards;
+}
+
+.ventaja h3 {
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+.ventaja p {
+  margin-top: 0.35rem;
+  color: var(--suave);
+  font-size: 0.9rem;
 }
 
 /* sección de sabores */
@@ -409,9 +605,11 @@ button {
   transition: transform 0.7s var(--curva), opacity 0.4s ease;
 }
 
+/* --giro-x, --giro-y, --luz-x y --luz-y los actualiza js/app.js al mover el ratón */
 .tarjeta:hover {
-  transform: translateY(-8px);
+  transform: perspective(900px) rotateX(var(--giro-x, 0deg)) rotateY(var(--giro-y, 0deg)) translateY(-8px);
   border-color: #eacfd0;
+  background: radial-gradient(260px circle at var(--luz-x, 50%) var(--luz-y, 0%), color-mix(in srgb, var(--sabor, var(--rosa)) 12%, transparent), transparent 70%), var(--superficie);
   box-shadow: var(--sombra-alta);
 }
 
@@ -445,7 +643,13 @@ button {
   width: 180px;
   height: 180px;
   object-fit: contain;
-  transition: transform 0.6s var(--curva);
+  transition: transform 0.6s var(--curva), opacity 0.6s ease, filter 0.6s ease;
+}
+
+/* mientras carga queda transparente y desenfocada; js/app.js agrega .cargada */
+.tarjeta-imagen:not(.cargada) {
+  opacity: 0;
+  filter: blur(8px);
 }
 
 .tarjeta:hover .tarjeta-foto::before {
@@ -538,6 +742,11 @@ button {
   line-height: 1.15;
 }
 
+/* el botón de pedido late tres veces cuando el llamado entra en pantalla */
+.llamado.visible .boton {
+  animation: llamar 2.2s ease-out 0.9s 3;
+}
+
 /* revelado al hacer scroll: solo se oculta si javascript está activo */
 
 .con-js .revelar:not(.visible) {
@@ -546,6 +755,20 @@ button {
 
 .revelar.visible {
   animation: subir 0.8s var(--curva) var(--retraso, 0ms) backwards;
+}
+
+/* llegada a sabores desde un enlace: el título se destaca y los helados
+   saludan uno tras otro según su --orden (definido en js/app.js) */
+.llegada .cabecera-seccion h2 {
+  animation: destacar 0.9s var(--curva);
+}
+
+.llegada .tarjeta-imagen {
+  animation: saludo 0.9s ease-in-out calc(250ms + var(--orden, 0) * 70ms);
+}
+
+.llegada .tarjeta-foto::before {
+  animation: latido 0.9s ease-out calc(250ms + var(--orden, 0) * 70ms);
 }
 
 /* ventana de contacto */
@@ -578,6 +801,15 @@ button {
 
 .modal-contacto[open]::backdrop {
   animation: aparecer 0.35s ease;
+}
+
+/* salida: js/app.js agrega .cerrando y cierra la ventana al terminar */
+.modal-contacto.cerrando {
+  animation: cerrar-modal 0.3s ease-in forwards;
+}
+
+.modal-contacto.cerrando::backdrop {
+  animation: desaparecer 0.3s ease-in forwards;
 }
 
 .cerrar-contacto {
@@ -698,15 +930,15 @@ button {
   font-weight: 700;
 }
 
-/* pie de página */
+/* pie de página: marca y redes, horarios, contacto y franja final */
 
+/* el espacio de abajo evita que el botón flotante de whatsapp tape "volver arriba" */
 .pie {
   position: relative;
   margin-top: 1rem;
-  padding: 5rem 1.5rem 3rem;
+  padding: 5rem 1.5rem 6.5rem;
   background: var(--tinta);
   color: rgba(255, 255, 255, 0.78);
-  text-align: center;
 }
 
 /* crema derretida que gotea sobre el pie de chocolate */
@@ -722,7 +954,17 @@ button {
   mask: var(--goteo) 150px 0 / 360px 56px repeat-x;
 }
 
+/* tres columnas que se acomodan solas según el ancho de la pantalla */
+.pie-columnas {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 2.5rem;
+}
+
 .pie-logo {
+  display: inline-block;
   font-size: 1.6rem;
   color: #ffffff;
 }
@@ -732,10 +974,118 @@ button {
   font-size: 0.9rem;
 }
 
+.pie-titulo {
+  margin-bottom: 0.75rem;
+  color: #ffffff;
+  font-size: 1.15rem;
+  font-weight: 400;
+}
+
+/* listas de horarios y contacto */
+.pie-lista {
+  list-style: none;
+  display: grid;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+}
+
+.pie-lista span {
+  display: block;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pie-lista a,
+.pie-lista button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.pie-lista a:hover,
+.pie-lista button:hover {
+  color: var(--rosa-claro);
+}
+
+/* redes sociales: cada ícono salta y se inclina un poco al pasar el cursor */
+.pie-redes {
+  list-style: none;
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}
+
+.pie-redes a {
+  display: block;
+  border-radius: 50%;
+  transition: transform 0.4s var(--curva);
+}
+
+.pie-redes a:hover {
+  transform: translateY(-4px) rotate(-8deg);
+}
+
+.pie-redes img {
+  display: block;
+  width: 38px;
+  height: 38px;
+}
+
+/* franja final: derechos y crédito a la izquierda, volver arriba a la derecha */
+.pie-final {
+  max-width: 1180px;
+  margin: 2.75rem auto 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 .pie .pie-copy {
-  margin-top: 1rem;
+  margin-top: 0;
   font-size: 0.78rem;
   color: rgba(255, 255, 255, 0.5);
+}
+
+/* lleva a la portada con el mismo desplazamiento animado del menú (js/app.js) */
+.volver-arriba {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.volver-arriba:hover {
+  background: var(--rosa);
+  border-color: var(--rosa);
+}
+
+.volver-arriba span {
+  display: inline-block;
+  transition: transform 0.4s var(--curva);
+}
+
+.volver-arriba:hover span {
+  transform: translateY(-3px);
 }
 
 /* crédito del desarrollador: discreto, debajo de los derechos */
@@ -753,6 +1103,60 @@ button {
 
 .pie-credito a:hover {
   color: var(--rosa-claro);
+}
+
+/* botón flotante de whatsapp: fijo abajo a la derecha en toda la página */
+
+.whatsapp-flotante {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--whatsapp);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 12px 28px rgba(18, 140, 70, 0.35);
+  animation: aparecer-whatsapp 0.7s var(--curva) 1.2s backwards;
+}
+
+/* anillo verde que late tres veces para llamar la atención sin molestar */
+.whatsapp-flotante::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: pulso-whatsapp 2.4s ease-out 2.2s 3;
+}
+
+.whatsapp-flotante img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  transition: transform 0.5s var(--curva);
+}
+
+/* el texto está plegado y se despliega hacia la izquierda al pasar el cursor */
+.whatsapp-texto {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.5s var(--curva), padding 0.5s var(--curva);
+}
+
+.whatsapp-flotante:hover .whatsapp-texto,
+.whatsapp-flotante:focus-visible .whatsapp-texto {
+  max-width: 12rem;
+  padding: 0 0.4rem 0 1.2rem;
+}
+
+.whatsapp-flotante:hover img {
+  transform: rotate(-12deg) scale(1.05);
 }
 
 /* animaciones */
@@ -848,6 +1252,85 @@ button {
   }
 }
 
+@keyframes desaparecer {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes cerrar-modal {
+  to {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+
+@keyframes progreso {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes empujar {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes llamar {
+  from {
+    box-shadow: 0 12px 24px rgba(169, 56, 85, 0.35), 0 0 0 0 rgba(217, 85, 111, 0.55);
+  }
+  to {
+    box-shadow: 0 12px 24px rgba(169, 56, 85, 0.35), 0 0 0 16px rgba(217, 85, 111, 0);
+  }
+}
+
+@keyframes destacar {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.08);
+    color: var(--rosa);
+  }
+}
+
+@keyframes saludo {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-16px) rotate(-8deg) scale(1.08);
+  }
+  55% {
+    transform: translateY(0) rotate(5deg);
+  }
+  75% {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes latido {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.25);
+    opacity: 0.3;
+  }
+}
+
 @keyframes aparecer-qr {
   from {
     opacity: 0;
@@ -856,6 +1339,35 @@ button {
   to {
     opacity: 1;
     transform: scale(1) rotate(0);
+  }
+}
+
+/* ventajas: los trazos del ícono se dibujan desde cero */
+@keyframes dibujar {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* whatsapp: entra desde abajo con un pequeño rebote */
+@keyframes aparecer-whatsapp {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* whatsapp: anillo verde que se expande y se desvanece */
+@keyframes pulso-whatsapp {
+  from {
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55);
+  }
+  to {
+    box-shadow: 0 0 0 16px rgba(37, 211, 102, 0);
   }
 }
 
@@ -895,6 +1407,35 @@ button {
 
   .modal-contacto {
     padding: 2.25rem 1.25rem 1.5rem;
+  }
+
+  /* el sabor rotativo va en su propia línea para que el resto del texto no salte */
+  .rotativo {
+    display: block;
+    width: fit-content;
+    margin: 0.15rem auto 0;
+  }
+
+  .ventajas {
+    padding: 2.5rem 1rem 0;
+  }
+
+  /* pie en una sola columna y centrado */
+  .pie {
+    text-align: center;
+  }
+
+  .pie-redes {
+    justify-content: center;
+  }
+
+  .pie-final {
+    flex-direction: column;
+  }
+
+  .whatsapp-flotante {
+    right: 1rem;
+    bottom: 1rem;
   }
 }
 

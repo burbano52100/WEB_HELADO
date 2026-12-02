@@ -2,6 +2,8 @@
 <!-- documento principal html: página informativa de web helados -->
 <html lang="es">
 <head>
+
+
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#fff9f2">
@@ -14,8 +16,12 @@
   <link rel="stylesheet" href="css/styles.css">
   <!-- activa las animaciones de revelado solo si javascript funciona -->
   <script>document.documentElement.classList.add("con-js");</script>
+
+
 </head>
 <body>
+
+
   <!-- encabezado: logo, navegación y botón de contacto -->
   <header class="encabezado">
     <nav class="navegacion">
@@ -26,7 +32,11 @@
         <li><button class="enlace-contacto" type="button" aria-haspopup="dialog" data-abrir-contacto>contacto</button></li>
       </ul>
     </nav>
+    <!-- barra de progreso de lectura: avanza con el scroll (solo css) -->
+    <div class="progreso" aria-hidden="true"></div>
   </header>
+
+
 
   <main>
     <!-- sección hero: imagen de portada -->
@@ -37,10 +47,52 @@
       <div class="hero-contenido">
         <span class="hero-etiqueta">hechos a mano, todos los días</span>
         <h1>un momento dulce,<br>hecho con amor</h1>
+        <!-- texto rotativo: js/app.js cambia el sabor cada pocos segundos -->
+        <p class="hero-antojo" aria-hidden="true">hoy se antoja <span class="rotativo">vainilla</span></p>
         <p>helados artesanales cremosos y naturales, con sabores que saben a casa.</p>
-        <a href="#sabores" class="boton">descubre nuestros sabores</a>
+        <!-- dos caminos: ver los sabores o pedir directamente -->
+        <div class="hero-botones">
+          <a href="#sabores" class="boton">descubre nuestros sabores <span class="flecha" aria-hidden="true">↓</span></a>
+          <button class="boton boton-claro" type="button" aria-haspopup="dialog" data-abrir-contacto>hacer un pedido</button>
+        </div>
       </div>
     </section>
+
+
+
+    <!-- sección ventajas: tres razones para elegirnos; los íconos se dibujan solos al aparecer -->
+    <section class="ventajas" aria-labelledby="titulo-ventajas">
+      <h2 id="titulo-ventajas" class="solo-lectores">por qué elegirnos</h2>
+
+      <article class="ventaja revelar">
+        <span class="ventaja-icono" aria-hidden="true">
+          <!-- cono de helado -->
+          <svg viewBox="0 0 24 24"><path pathLength="1" d="M7 8a5 5 0 1 0 10 0a5 5 0 1 0-10 0"/><path pathLength="1" d="M7.6 10.4 12 21l4.4-10.6"/><path pathLength="1" d="M9.4 14.8h5.2"/></svg>
+        </span>
+        <h3>100% artesanal</h3>
+        <p>preparamos cada helado a mano, en pequeñas tandas.</p>
+      </article>
+
+      <article class="ventaja revelar">
+        <span class="ventaja-icono" aria-hidden="true">
+          <!-- hoja -->
+          <svg viewBox="0 0 24 24"><path pathLength="1" d="M5 19C5 11 10 5 19 5c0 9-6 14-14 14Z"/><path pathLength="1" d="M5 19l8-8"/></svg>
+        </span>
+        <h3>ingredientes naturales</h3>
+        <p>fruta de verdad y leche fresca, sin atajos.</p>
+      </article>
+
+      <article class="ventaja revelar">
+        <span class="ventaja-icono" aria-hidden="true">
+          <!-- reloj -->
+          <svg viewBox="0 0 24 24"><path pathLength="1" d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"/><path pathLength="1" d="M12 7v5l3 2"/></svg>
+        </span>
+        <h3>frescos cada día</h3>
+        <p>lo que pruebas hoy se hizo hoy.</p>
+      </article>
+    </section>
+
+
 
     <!-- sección sabores: las tarjetas se generan desde js/app.js -->
     <section id="sabores" class="seccion">
@@ -62,6 +114,8 @@
     </section>
   </main>
 
+
+
   <!-- ventana de contacto: código QR de whatsapp y redes de la vendedora -->
   <dialog id="modal-contacto" class="modal-contacto" aria-labelledby="titulo-contacto">
     <button id="cerrar-contacto" class="cerrar-contacto" type="button" aria-label="cerrar">&times;</button>
@@ -73,20 +127,71 @@
       <li><a href="mailto:contacto@webhelados.com" data-red="correo">correo: contacto@webhelados.com</a></li>
       <li><a href="https://wa.me/573159959845" target="_blank" rel="noopener"><img src="imagenes/redes/whatsapp.png" alt="" class="icono-red" width="34" height="34">whatsapp: +57 315 995 9845</a></li>
       <li><a href="https://www.facebook.com/webhelados" target="_blank" rel="noopener"><img src="imagenes/redes/facebook.png" alt="" class="icono-red" width="34" height="34">facebook: @webhelados</a></li>
-      <li><a href="https://www.tiktok.com/@webhelados" target="_blank" rel="noopener"><img src="imagenes/redes/tiktok.png" alt="" class="icono-red" width="34" height="34">tiktok: @webhelados</a></li>
+      <li><a href="https://www.tiktok.com/@BI_CRACK" target="_blank" rel="noopener"><img src="imagenes/redes/tiktok.png" alt="" class="icono-red" width="34" height="34">tiktok: @webhelados</a></li>
       <li><a href="https://www.instagram.com/webhelados" target="_blank" rel="noopener"><img src="imagenes/redes/instagram.png" alt="" class="icono-red" width="34" height="34">instagram: @webhelados</a></li>
     </ul>
   </dialog>
 
-  <!-- pie de página: derechos del negocio y crédito del desarrollador -->
+
+
+  <!-- pie de página: marca y redes, horarios, contacto y cierre -->
   <footer class="pie">
-    <span class="pie-logo">web helados</span>
-    <p>artesanales, frescos y hechos para compartir.</p>
-    <p class="pie-copy">&copy; <span id="anio">2026</span> web helados. todos los derechos reservados.</p>
-    <p class="pie-credito">diseño y desarrollo web por <a href="https://www.linkedin.com/in/burbano-vargas-934483293/" target="_blank" rel="noopener">JS_BURBANO</a></p>
+    <div class="pie-columnas">
+      <!-- marca y redes sociales -->
+      <div class="revelar">
+        <span class="pie-logo">web helados</span>
+        <p>artesanales, frescos y hechos para compartir.</p>
+        <ul class="pie-redes">
+          <li><a href="https://wa.me/573159959845" target="_blank" rel="noopener" aria-label="whatsapp"><img src="imagenes/redes/whatsapp.png" alt="" width="38" height="38"></a></li>
+          <li><a href="https://www.facebook.com/webhelados" target="_blank" rel="noopener" aria-label="facebook"><img src="imagenes/redes/facebook.png" alt="" width="38" height="38"></a></li>
+          <li><a href="https://www.instagram.com/webhelados" target="_blank" rel="noopener" aria-label="instagram"><img src="imagenes/redes/instagram.png" alt="" width="38" height="38"></a></li>
+          <li><a href="https://www.tiktok.com/@BI_CRACK" target="_blank" rel="noopener" aria-label="tiktok"><img src="imagenes/redes/tiktok.png" alt="" width="38" height="38"></a></li>
+        </ul>
+      </div>
+
+      <!-- horarios de atención: cambia aquí los días y las horas reales del negocio -->
+      <div class="revelar">
+        <h2 class="pie-titulo">horarios</h2>
+        <ul class="pie-lista">
+          <li><span>lunes a viernes</span>10:00 a. m. – 8:00 p. m.</li>
+          <li><span>sábados y domingos</span>11:00 a. m. – 9:00 p. m.</li>
+        </ul>
+      </div>
+
+      <!-- contacto directo -->
+      <div class="revelar">
+        <h2 class="pie-titulo">contacto</h2>
+        <ul class="pie-lista">
+          <li><a href="https://wa.me/573159959845" target="_blank" rel="noopener">+57 315 995 9845</a></li>
+          <li><a href="mailto:contacto@webhelados.com">contacto@webhelados.com</a></li>
+          <li><button type="button" aria-haspopup="dialog" data-abrir-contacto>ver código QR</button></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- franja final: derechos, crédito del desarrollador y volver arriba -->
+    <div class="pie-final">
+      <div>
+        <p class="pie-copy">&copy; <span id="anio">2026</span> web helados. todos los derechos reservados.</p>
+        <p class="pie-credito">diseño y desarrollo web por <a href="https://www.linkedin.com/in/burbano-vargas-934483293/" target="_blank" rel="noopener">JS_BURBANO</a></p>
+      </div>
+      <a href="#inicio" class="volver-arriba">volver arriba <span aria-hidden="true">↑</span></a>
+    </div>
   </footer>
+
+
+
+  <!-- botón flotante de whatsapp: siempre a la mano, abre el chat con un mensaje listo -->
+  <a class="whatsapp-flotante" href="https://wa.me/573159959845?text=hola%2C%20quiero%20hacer%20un%20pedido%20de%20helado" target="_blank" rel="noopener">
+    <span class="whatsapp-texto">pide por whatsapp</span>
+    <img src="imagenes/redes/whatsapp.png" alt="" width="56" height="56">
+  </a>
+
+
 
   <!-- script principal: sabores y ventana de contacto -->
   <script src="js/app.js"></script>
+
+  
 </body>
 </html>
