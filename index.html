@@ -7,7 +7,13 @@
   <meta name="theme-color" content="#fff9f2">
   <meta name="description" content="Helados artesanales naturales: descubre nuestros sabores y haz tu pedido por WhatsApp.">
   <title>web helados | sabores artesanales</title>
+  <!-- tipografía de títulos (si no hay internet se usa georgia) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..600,0..100&display=swap">
   <link rel="stylesheet" href="css/styles.css">
+  <!-- activa las animaciones de revelado solo si javascript funciona -->
+  <script>document.documentElement.classList.add("con-js");</script>
 </head>
 <body>
   <!-- encabezado: logo, navegación y botón de contacto -->
@@ -17,7 +23,7 @@
       <ul class="enlaces-navegacion">
         <li><a href="#inicio">inicio</a></li>
         <li><a href="#sabores">sabores</a></li>
-        <li><button id="boton-contacto" class="enlace-contacto" type="button" aria-haspopup="dialog">contacto</button></li>
+        <li><button class="enlace-contacto" type="button" aria-haspopup="dialog" data-abrir-contacto>contacto</button></li>
       </ul>
     </nav>
   </header>
@@ -38,12 +44,21 @@
 
     <!-- sección sabores: las tarjetas se generan desde js/app.js -->
     <section id="sabores" class="seccion">
-      <div class="cabecera-seccion">
+      <div class="cabecera-seccion revelar">
         <span class="etiqueta">nuestra carta</span>
         <h2>nuestros sabores</h2>
         <p>elige tu favorito o anímate a probar algo nuevo.</p>
       </div>
       <div id="lista-productos" class="productos"></div>
+
+      <!-- llamado a la acción: abre la ventana de contacto -->
+      <div class="llamado revelar">
+        <div>
+          <span class="etiqueta">¿ya tienes tu favorito?</span>
+          <p class="llamado-titulo">pídelo hoy y endulza tu día</p>
+        </div>
+        <button class="boton" type="button" aria-haspopup="dialog" data-abrir-contacto>hacer mi pedido</button>
+      </div>
     </section>
   </main>
 
@@ -56,18 +71,19 @@
     <img src="imagenes/qr-whatsapp.png" alt="código QR de whatsapp" class="modal-qr">
     <ul class="redes-contacto">
       <li><a href="mailto:contacto@webhelados.com" data-red="correo">correo: contacto@webhelados.com</a></li>
-      <li><a href="https://wa.me/573159959845" target="_blank" rel="noopener" data-red="whatsapp">whatsapp: +57 315 995 9845</a></li>
-      <li><a href="https://www.facebook.com/webhelados" target="_blank" rel="noopener" data-red="facebook">facebook: @webhelados</a></li>
-      <li><a href="https://www.tiktok.com/@webhelados" target="_blank" rel="noopener" data-red="tiktok">tiktok: @webhelados</a></li>
-      <li><a href="https://www.instagram.com/webhelados" target="_blank" rel="noopener" data-red="instagram">instagram: @webhelados</a></li>
+      <li><a href="https://wa.me/573159959845" target="_blank" rel="noopener"><img src="imagenes/redes/whatsapp.png" alt="" class="icono-red" width="34" height="34">whatsapp: +57 315 995 9845</a></li>
+      <li><a href="https://www.facebook.com/webhelados" target="_blank" rel="noopener"><img src="imagenes/redes/facebook.png" alt="" class="icono-red" width="34" height="34">facebook: @webhelados</a></li>
+      <li><a href="https://www.tiktok.com/@webhelados" target="_blank" rel="noopener"><img src="imagenes/redes/tiktok.png" alt="" class="icono-red" width="34" height="34">tiktok: @webhelados</a></li>
+      <li><a href="https://www.instagram.com/webhelados" target="_blank" rel="noopener"><img src="imagenes/redes/instagram.png" alt="" class="icono-red" width="34" height="34">instagram: @webhelados</a></li>
     </ul>
   </dialog>
 
-  <!-- pie de página: derechos reservados -->
+  <!-- pie de página: derechos del negocio y crédito del desarrollador -->
   <footer class="pie">
     <span class="pie-logo">web helados</span>
     <p>artesanales, frescos y hechos para compartir.</p>
-    <p class="pie-copy">&copy; 2026 web helados. todos los derechos reservados.</p>
+    <p class="pie-copy">&copy; <span id="anio">2026</span> web helados. todos los derechos reservados.</p>
+    <p class="pie-credito">diseño y desarrollo web por <a href="https://www.linkedin.com/in/burbano-vargas-934483293/" target="_blank" rel="noopener">JS_BURBANO</a></p>
   </footer>
 
   <!-- script principal: sabores y ventana de contacto -->
