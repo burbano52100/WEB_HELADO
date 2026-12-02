@@ -20,6 +20,9 @@ const productos = [
   { nombre: "Cheesecake de frutos rojos", descripcion: "Cheesecake cremoso con frutos rojos.", precio: 11000, color: "#e0899b", imagen: "imagenes/sabores/cheesecake_frutos_rojos.png" }
 ];
 
+/* número de whatsapp del negocio (código de país + número, sin espacios ni +) */
+const numero_whatsapp = "573159959845";
+
 /* renderiza las tarjetas de productos en el contenedor */
 function mostrarproductos(lista_productos, productos) {
   productos.forEach((producto, indice) => {
@@ -47,8 +50,15 @@ function mostrarproductos(lista_productos, productos) {
     imagen.decoding = "async";
     foto.appendChild(imagen);
 
+    /* el nombre es un botón que cubre toda la tarjeta: al tocarla se abre la vista del sabor */
     const nombre = document.createElement("h3");
-    nombre.textContent = producto.nombre;
+    const abrir = document.createElement("button");
+    abrir.type = "button";
+    abrir.className = "tarjeta-boton";
+    abrir.textContent = producto.nombre;
+    abrir.setAttribute("aria-haspopup", "dialog");
+    abrir.addEventListener("click", () => abrirsabor(producto));
+    nombre.appendChild(abrir);
 
     const descripcion = document.createElement("p");
     descripcion.textContent = producto.descripcion;
@@ -57,9 +67,57 @@ function mostrarproductos(lista_productos, productos) {
     precio.className = "precio";
     precio.textContent = `$${producto.precio.toLocaleString("es-CO")}`;
 
-    tarjeta.append(foto, nombre, descripcion, precio);
+    /* aviso que aparece al pasar el cursor */
+    const ver = document.createElement("span");
+    ver.className = "tarjeta-ver";
+    ver.setAttribute("aria-hidden", "true");
+    ver.textContent = "ver sabor →";
+
+    tarjeta.append(foto, nombre, descripcion, precio, ver);
     lista_productos.appendChild(tarjeta);
   });
+}
+
+/* cinta de sabores: pone todos los helados dos veces seguidas para que el
+   desplazamiento infinito (css) no tenga cortes */
+function mostrarcinta(pista, productos) {
+  [...productos, ...productos].forEach((producto) => {
+    const item = document.createElement("div");
+    item.className = "cinta-item";
+    item.style.setProperty("--sabor", producto.color);
+
+    const imagen = document.createElement("img");
+    imagen.src = producto.imagen;
+    imagen.alt = "";
+    imagen.width = 110;
+    imagen.height = 110;
+    imagen.loading = "lazy";
+    imagen.decoding = "async";
+
+    const nombre = document.createElement("span");
+    nombre.textContent = producto.nombre;
+
+    item.append(imagen, nombre);
+    pista.appendChild(item);
+  });
+}
+
+/* vista del sabor: llena la ventana con su foto, color, precio y un mensaje
+   de whatsapp que ya trae el nombre del sabor */
+function abrirsabor(producto) {
+  const ventana = document.getElementById("modal-sabor");
+  const imagen = ventana.querySelector(".sabor-imagen");
+  const mensaje = `hola, quiero pedir un helado de ${producto.nombre.toLowerCase()}`;
+
+  ventana.style.setProperty("--sabor", producto.color);
+  imagen.src = producto.imagen;
+  imagen.alt = `helado de ${producto.nombre.toLowerCase()}`;
+  ventana.querySelector("h2").textContent = producto.nombre;
+  ventana.querySelector(".modal-descripcion").textContent = producto.descripcion;
+  ventana.querySelector(".sabor-precio").textContent = `$${producto.precio.toLocaleString("es-CO")}`;
+  ventana.querySelector(".boton-whatsapp").href = `https://wa.me/${numero_whatsapp}?text=${encodeURIComponent(mensaje)}`;
+
+  ventana.showModal();
 }
 
 /* muestra con animación los elementos .revelar cuando entran en pantalla */
@@ -85,10 +143,11 @@ function activarrevelado() {
   elementos.forEach((elemento) => observador.observe(elemento));
 }
 
-/* agrega sombra al encabezado cuando la página se desplaza */
+/* el encabezado es transparente sobre la foto de inicio y se vuelve sólido,
+   con sombra, cuando la página baja más de 80px */
 function activarencabezado() {
   const encabezado = document.querySelector(".encabezado");
-  const actualizar = () => encabezado.classList.toggle("desplazado", window.scrollY > 10);
+  const actualizar = () => encabezado.classList.toggle("desplazado", window.scrollY > 80);
 
   window.addEventListener("scroll", actualizar, { passive: true });
   actualizar();
@@ -220,6 +279,107 @@ function activarrotativo() {
   if (!reducir_movimiento.matches) setInterval(mostrar, 2600);
 }
 
+/* cifras de la historia: cuentan desde cero hasta su valor cuando aparecen en pantalla */
+function activarcontadores() {
+  const cifras = document.querySelectorAll("[data-contar]");
+  const reducir_movimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
+  /* "sabores" toma el total de la lista de productos; las demás usan su número */
+  const meta = (cifra) => (cifra.dataset.contar === "sabores" ? productos.length : Number(cifra.dataset.contar));
+  const escribir = (cifra, valor) => {
+    cifra.textContent = `${valor}${cifra.dataset.sufijo || ""}`;
+  };
+
+  /* sin animación: se muestra el valor final directamente */
+  if (reducir_movimiento.matches || !("IntersectionObserver" in window)) {
+    cifras.forEach((cifra) => escribir(cifra, meta(cifra)));
+    return;
+  }
+
+  const observador = new IntersectionObserver((entradas) => {
+    entradas
+      .filter((entrada) => entrada.isIntersecting)
+      .forEach((entrada) => {
+        const cifra = entrada.target;
+        const final = meta(cifra);
+        let comienzo = null;
+        observador.unobserve(cifra);
+
+        /* 1.4 segundos, frenando al final */
+        const paso = (tiempo) => {
+          if (comienzo === null) comienzo = tiempo;
+          const progreso = Math.min((tiempo - comienzo) / 1400, 1);
+          escribir(cifra, Math.round(final * (1 - Math.pow(1 - progreso, 3))));
+          if (progreso < 1) requestAnimationFrame(paso);
+        };
+        requestAnimationFrame(paso);
+      });
+  }, { threshold: 0.6 });
+
+  cifras.forEach((cifra) => {
+    escribir(cifra, 0);
+    observador.observe(cifra);
+  });
+}
+
+/* menú lateral en celulares: el botón abre y cierra el panel; tocar un enlace,
+   tocar fuera del panel o la tecla escape también lo cierran */
+function activarmenu() {
+  const boton = document.querySelector(".menu-boton");
+  const panel = document.getElementById("menu-principal");
+
+  const cambiar = (abierto) => {
+    document.body.classList.toggle("menu-abierto", abierto);
+    boton.setAttribute("aria-expanded", abierto);
+    boton.setAttribute("aria-label", abierto ? "cerrar menú" : "abrir menú");
+  };
+
+  boton.addEventListener("click", () => cambiar(!document.body.classList.contains("menu-abierto")));
+
+  panel.addEventListener("click", (evento) => {
+    if (evento.target.closest("a, button")) cambiar(false);
+  });
+
+  document.addEventListener("click", (evento) => {
+    if (!document.body.classList.contains("menu-abierto")) return;
+    if (!panel.contains(evento.target) && !boton.contains(evento.target)) cambiar(false);
+  });
+
+  document.addEventListener("keydown", (evento) => {
+    if (evento.key === "Escape" && document.body.classList.contains("menu-abierto")) cambiar(false);
+  });
+}
+
+/* ventanas emergentes (contacto y sabor): salen con una animación y se cierran
+   con la x, con la tecla escape o al hacer clic en el fondo oscuro */
+function activarventana(ventana) {
+  const cerrar = () => ventana.classList.add("cerrando");
+
+  /* cuando termina la animación de salida se cierra de verdad */
+  ventana.addEventListener("animationend", (evento) => {
+    if (evento.target !== ventana || evento.animationName !== "cerrar-modal") return;
+    ventana.close();
+    ventana.classList.remove("cerrando");
+  });
+
+  ventana.querySelector(".cerrar-contacto").addEventListener("click", cerrar);
+
+  /* la tecla escape también cierra con la animación de salida */
+  ventana.addEventListener("cancel", (evento) => {
+    evento.preventDefault();
+    cerrar();
+  });
+
+  /* cierra solo al hacer clic en el fondo oscuro, no en su relleno */
+  ventana.addEventListener("click", (evento) => {
+    if (evento.target !== ventana) return;
+    const area = ventana.getBoundingClientRect();
+    const fuera =
+      evento.clientX < area.left || evento.clientX > area.right ||
+      evento.clientY < area.top || evento.clientY > area.bottom;
+    if (fuera) cerrar();
+  });
+}
+
 /* marca en el menú la sección que se está viendo */
 function activarmenuactivo() {
   if (!("IntersectionObserver" in window)) return;
@@ -265,22 +425,24 @@ function activarinclinacion() {
   });
 }
 
-/* muestra los sabores, las animaciones y activa la ventana de contacto */
+/* muestra los sabores, las animaciones y activa el menú y las ventanas */
 document.addEventListener("DOMContentLoaded", () => {
   mostrarproductos(document.getElementById("lista-productos"), productos);
+  mostrarcinta(document.getElementById("cinta-sabores"), productos);
   activartitular();
   activarrotativo();
+  activarcontadores();
   activarrevelado();
   activarencabezado();
   activarnavegacion();
   activarmenuactivo();
+  activarmenu();
   activarinclinacion();
 
   /* año actual en el pie para que no quede desactualizado */
   document.getElementById("anio").textContent = new Date().getFullYear();
 
   const modal_contacto = document.getElementById("modal-contacto");
-  const cerrar_contacto = document.getElementById("cerrar-contacto");
 
   document.querySelectorAll("[data-abrir-contacto]").forEach((boton) => {
     boton.addEventListener("click", () => {
@@ -288,30 +450,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  /* la ventana sale con una animación y se cierra cuando esta termina */
-  const cerrarcontacto = () => modal_contacto.classList.add("cerrando");
-
-  modal_contacto.addEventListener("animationend", (evento) => {
-    if (evento.target !== modal_contacto || evento.animationName !== "cerrar-modal") return;
-    modal_contacto.close();
-    modal_contacto.classList.remove("cerrando");
-  });
-
-  cerrar_contacto.addEventListener("click", cerrarcontacto);
-
-  /* la tecla escape también cierra con la animación de salida */
-  modal_contacto.addEventListener("cancel", (evento) => {
-    evento.preventDefault();
-    cerrarcontacto();
-  });
-
-  /* cierra la ventana solo al hacer clic en el fondo oscuro, no en su relleno */
-  modal_contacto.addEventListener("click", (evento) => {
-    if (evento.target !== modal_contacto) return;
-    const area = modal_contacto.getBoundingClientRect();
-    const fuera =
-      evento.clientX < area.left || evento.clientX > area.right ||
-      evento.clientY < area.top || evento.clientY > area.bottom;
-    if (fuera) cerrarcontacto();
-  });
+  activarventana(modal_contacto);
+  activarventana(document.getElementById("modal-sabor"));
 });

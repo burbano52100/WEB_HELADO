@@ -11,7 +11,7 @@
   --sombra: 0 12px 35px rgba(70, 40, 34, 0.09);
   --sombra-alta: 0 24px 50px rgba(70, 40, 34, 0.16);
   --radio: 18px;
-  --fuente-titulos: "Fraunces", Georgia, "Times New Roman", serif;
+  --fuente-titulos: "Calistoga", Georgia, "Times New Roman", serif;
   /* curva de salida suave: arranca rápido y se detiene con calma */
   --curva: cubic-bezier(0.22, 1, 0.36, 1);
   /* borde de helado derretido: se usa como máscara en la portada y el pie */
@@ -43,7 +43,6 @@ h3,
 .pie-logo,
 .llamado-titulo {
   font-family: var(--fuente-titulos);
-  font-variation-settings: "SOFT" 100;
 }
 
 section {
@@ -80,19 +79,51 @@ button {
 
 /* encabezado */
 
+/* fijo arriba y encima de la portada (la portada empieza detrás del encabezado) */
 .encabezado {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 10;
   background: rgba(255, 249, 242, 0.92);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--linea);
-  transition: background 0.3s ease, box-shadow 0.3s ease;
+  transition: background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
 .encabezado.desplazado {
   background: rgba(255, 249, 242, 0.97);
   box-shadow: 0 10px 30px rgba(70, 40, 34, 0.08);
+}
+
+/* encabezado transparente sobre la foto de inicio: mientras no se ha bajado
+   (js/app.js pone .desplazado al bajar) deja ver la imagen y usa letras claras.
+   solo con javascript activo, para que sin él siempre se lea bien */
+.con-js .encabezado:not(.desplazado) {
+  background: transparent;
+  backdrop-filter: none;
+  border-bottom-color: transparent;
+}
+
+.con-js .encabezado:not(.desplazado) .logo {
+  color: #ffffff;
+}
+
+.con-js .encabezado:not(.desplazado) .logo span {
+  color: #f2a0a8;
+}
+
+/* en computador los enlaces también van en blanco (en celular están en el panel claro) */
+@media (min-width: 961px) {
+  .con-js .encabezado:not(.desplazado) .enlaces-navegacion a {
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .con-js .encabezado:not(.desplazado) .enlaces-navegacion a:hover,
+  .con-js .encabezado:not(.desplazado) .enlaces-navegacion a[aria-current] {
+    color: #ffffff;
+  }
 }
 
 /* barra de progreso de lectura: solo en navegadores con animaciones ligadas al
@@ -136,11 +167,12 @@ button {
   font-size: 1.4rem;
   letter-spacing: -0.02em;
   text-decoration: none;
+  transition: color 0.3s ease;
 }
 
 .logo span {
   color: var(--rosa);
-  font-weight: 600;
+  transition: color 0.3s ease;
 }
 
 .logo::before {
@@ -243,15 +275,74 @@ button {
   transition-duration: 0.1s;
 }
 
+/* botón del menú: tres rayas que se convierten en una x (solo aparece en pantallas
+   pequeñas, ver "menú lateral" al final del archivo) */
+.menu-boton {
+  position: relative;
+  z-index: 1;
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--rosa-claro);
+  cursor: pointer;
+}
+
+.menu-boton span,
+.menu-boton span::before,
+.menu-boton span::after {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--rosa-oscuro);
+  transition: transform 0.35s var(--curva), background 0.2s ease;
+}
+
+.menu-boton span {
+  position: relative;
+}
+
+.menu-boton span::before,
+.menu-boton span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.menu-boton span::before {
+  top: -6px;
+}
+
+.menu-boton span::after {
+  top: 6px;
+}
+
+/* con el menú abierto la raya del medio desaparece y las otras forman la x */
+.menu-abierto .menu-boton span {
+  background: transparent;
+}
+
+.menu-abierto .menu-boton span::before {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.menu-abierto .menu-boton span::after {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
 /* portada */
 
+/* el relleno de arriba deja espacio para el encabezado, que va encima de la foto */
 .hero {
   position: relative;
-  min-height: clamp(460px, 78vh, 720px);
+  min-height: clamp(520px, 88vh, 790px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4rem 1.5rem 5.5rem;
+  padding: 7rem 1.5rem 5.5rem;
   overflow: hidden;
   background: var(--tinta);
   /* recorta el borde inferior con forma de helado derretido */
@@ -273,11 +364,12 @@ button {
   animation: hero-entrada 1.4s var(--curva) both, respirar 24s ease-in-out 1.4s infinite alternate;
 }
 
+/* velo oscuro sobre la foto; la franja de arriba ayuda a leer el encabezado transparente */
 .hero::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(46, 26, 24, 0.74), rgba(46, 26, 24, 0.32) 60%, rgba(46, 26, 24, 0.42));
+  background: linear-gradient(180deg, rgba(46, 26, 24, 0.5), transparent 160px), linear-gradient(90deg, rgba(46, 26, 24, 0.74), rgba(46, 26, 24, 0.32) 60%, rgba(46, 26, 24, 0.42));
 }
 
 .hero-contenido {
@@ -303,9 +395,10 @@ button {
   animation: subir 0.8s var(--curva) 0.2s both;
 }
 
+/* tamaño moderado para que el titular no tape la foto */
 .hero-contenido h1 {
   margin: 1.1rem 0 0.9rem;
-  font-size: clamp(2.3rem, 6.5vw, 4.3rem);
+  font-size: clamp(2rem, 5vw, 3.4rem);
   font-weight: 400;
   line-height: 1.06;
   letter-spacing: -0.02em;
@@ -395,7 +488,6 @@ button {
   max-width: none;
   margin: 0 0 1rem;
   font-family: var(--fuente-titulos);
-  font-variation-settings: "SOFT" 100;
   font-size: clamp(1.15rem, 2.6vw, 1.6rem);
   color: #ffffff;
   animation-delay: 0.45s;
@@ -509,6 +601,146 @@ button {
   font-size: 0.9rem;
 }
 
+/* cinta de sabores: franja que se desliza sin fin (js/app.js pone los helados dos veces) */
+
+.cinta {
+  margin-top: 3.5rem;
+  padding: 1rem 0;
+  overflow: hidden;
+  /* los bordes se desvanecen para que los helados entren y salgan suave */
+  -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+/* avanza la mitad de su ancho (una vuelta completa de sabores) y vuelve a empezar sin corte */
+.cinta-pista {
+  display: flex;
+  width: max-content;
+  animation: deslizar 60s linear infinite;
+}
+
+/* al pasar el cursor se detiene para mirar con calma */
+.cinta:hover .cinta-pista {
+  animation-play-state: paused;
+}
+
+/* se usa margen y no gap para que las dos mitades midan exactamente lo mismo */
+.cinta-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  width: 150px;
+  margin-right: 1rem;
+  font-family: var(--fuente-titulos);
+  font-size: 0.9rem;
+  line-height: 1.25;
+  text-align: center;
+}
+
+/* cada helado sobre un círculo del color de su sabor */
+.cinta-item img {
+  width: 110px;
+  height: 110px;
+  padding: 8px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sabor, var(--rosa)) 18%, #ffffff);
+  transition: transform 0.5s var(--curva);
+}
+
+.cinta-item:hover img {
+  transform: translateY(-6px) rotate(-6deg) scale(1.08);
+}
+
+/* nosotros: historia del negocio con tres helados flotando y cifras que cuentan */
+
+.nosotros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  align-items: center;
+  gap: 3.5rem;
+}
+
+.nosotros-collage {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  aspect-ratio: 1;
+  justify-self: center;
+}
+
+/* círculo suave de fondo */
+.nosotros-collage::before {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, transparent 60%), linear-gradient(135deg, var(--rosa-claro), #fff0e3);
+}
+
+/* cada helado flota a su ritmo (animación flotar, con retrasos distintos) */
+.nosotros-collage img {
+  position: absolute;
+  width: 52%;
+  height: auto;
+  filter: drop-shadow(0 18px 24px rgba(70, 40, 34, 0.18));
+  animation: flotar 7s ease-in-out infinite alternate;
+}
+
+.nosotros-collage img:nth-child(1) {
+  top: 2%;
+  left: 4%;
+}
+
+.nosotros-collage img:nth-child(2) {
+  top: 18%;
+  right: 0;
+  width: 46%;
+  animation-delay: -2.5s;
+}
+
+.nosotros-collage img:nth-child(3) {
+  bottom: 0;
+  left: 26%;
+  width: 50%;
+  animation-delay: -5s;
+}
+
+.nosotros-texto h2 {
+  margin: 0.6rem 0 1rem;
+  font-size: clamp(2rem, 4vw, 2.7rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.nosotros-texto p {
+  margin-bottom: 0.9rem;
+  color: var(--suave);
+}
+
+/* cifras grandes: js/app.js las hace contar desde cero cuando aparecen */
+.cifras {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
+  margin-top: 1.75rem;
+  color: var(--suave);
+  font-size: 0.85rem;
+}
+
+.cifras strong {
+  display: block;
+  color: var(--rosa);
+  font-family: var(--fuente-titulos);
+  font-size: 2.5rem;
+  font-weight: 400;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
 /* sección de sabores */
 
 .seccion {
@@ -529,6 +761,15 @@ button {
   font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
+}
+
+/* etiquetas decoradas: una pequeña estrella a cada lado del texto */
+.etiqueta::before,
+.etiqueta::after {
+  content: "✦";
+  margin: 0 0.6em;
+  font-size: 0.8em;
+  opacity: 0.6;
 }
 
 .cabecera-seccion h2 {
@@ -693,6 +934,60 @@ button {
   transform: scale(1.06);
 }
 
+/* vista del sabor: el nombre es un botón que cubre toda la tarjeta (js/app.js) */
+.tarjeta-boton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tarjeta-boton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radio);
+}
+
+/* con teclado el foco marca la tarjeta completa */
+.tarjeta-boton:focus-visible {
+  outline: none;
+}
+
+.tarjeta-boton:focus-visible::after {
+  outline: 2px solid var(--rosa);
+  outline-offset: -3px;
+}
+
+/* aviso "ver sabor →" que aparece al pasar el cursor */
+.tarjeta-ver {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.65rem;
+  color: var(--rosa-oscuro);
+  font-size: 0.8rem;
+  font-weight: 700;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 0.3s ease, transform 0.4s var(--curva);
+}
+
+.tarjeta:hover .tarjeta-ver {
+  opacity: 1;
+  transform: none;
+}
+
+/* en pantallas táctiles no hay cursor: el aviso queda siempre visible */
+@media (hover: none) {
+  .tarjeta-ver {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* llamado a la acción al final de la carta */
 
 .llamado {
@@ -739,12 +1034,56 @@ button {
 .llamado-titulo {
   margin-top: 0.3rem;
   font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 400;
   line-height: 1.15;
 }
 
 /* el botón de pedido late tres veces cuando el llamado entra en pantalla */
 .llamado.visible .boton {
   animation: llamar 2.2s ease-out 0.9s 3;
+}
+
+/* eventos: reutiliza las tarjetas de ventajas dentro de una sección normal */
+
+.ventajas.eventos-opciones {
+  padding: 0;
+}
+
+.eventos-accion {
+  margin-top: 2.5rem;
+  text-align: center;
+}
+
+/* distribuidores: variante oscura del llamado, color chocolate con burbujas suaves */
+
+.distribuidores {
+  padding-top: 0;
+}
+
+.llamado-oscuro {
+  margin-top: 0;
+  border: 0;
+  background: linear-gradient(135deg, var(--tinta), #5b3a31);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.llamado-oscuro::before,
+.llamado-oscuro::after {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.llamado-oscuro .etiqueta {
+  color: #f2a0a8;
+}
+
+.llamado-oscuro .llamado-titulo {
+  color: #ffffff;
+}
+
+.llamado-oscuro p {
+  max-width: 540px;
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
 }
 
 /* revelado al hacer scroll: solo se oculta si javascript está activo */
@@ -928,6 +1267,59 @@ button {
   color: #ffffff;
   font-size: 1.05rem;
   font-weight: 700;
+}
+
+/* ventana de sabor: usa el diseño de la ventana de contacto; js/app.js pone --sabor */
+
+.sabor-foto {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 210px;
+  margin: -0.75rem 0 0.5rem;
+}
+
+.sabor-foto::before {
+  content: "";
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: var(--sabor, var(--rosa));
+  opacity: 0.18;
+}
+
+.sabor-imagen {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  object-fit: contain;
+}
+
+/* al abrir, el helado saluda como en la carta */
+.modal-sabor[open] .sabor-imagen {
+  animation: saludo 0.9s ease-in-out 0.2s;
+}
+
+.sabor-precio {
+  display: inline-block;
+  margin: 0.9rem 0 1.4rem;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: var(--rosa-claro);
+  color: var(--rosa-oscuro);
+  font-weight: 800;
+}
+
+/* botón verde que abre whatsapp con el sabor ya escrito en el mensaje */
+.boton-whatsapp {
+  display: block;
+  background: linear-gradient(135deg, #2bd46b, #1aa553);
+  box-shadow: 0 12px 24px rgba(18, 140, 70, 0.3);
+}
+
+.boton-whatsapp:hover {
+  box-shadow: 0 18px 30px rgba(18, 140, 70, 0.38);
 }
 
 /* pie de página: marca y redes, horarios, contacto y franja final */
@@ -1371,20 +1763,86 @@ button {
   }
 }
 
-@media (max-width: 640px) {
-  .navegacion {
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: 0.7rem 1rem;
+/* cinta de sabores: recorre una vuelta completa hacia la izquierda */
+@keyframes deslizar {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* menú lateral en celulares y tabletas: el panel entra desde la izquierda */
+
+@media (max-width: 960px) {
+  /* sin desenfoque en el encabezado: así el panel fijo se ubica respecto a la pantalla */
+  .encabezado {
+    backdrop-filter: none;
+    background: rgba(255, 249, 242, 0.98);
+  }
+
+  .menu-boton {
+    display: grid;
   }
 
   .enlaces-navegacion {
-    gap: 1.1rem;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(80vw, 320px);
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1.6rem;
+    padding: 2rem 2.25rem;
+    background: var(--crema);
+    /* una sombra gigante oscurece el resto de la página detrás del panel */
+    box-shadow: 0 0 0 100vmax rgba(46, 26, 24, 0);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.45s var(--curva), box-shadow 0.45s ease, visibility 0s linear 0.45s;
+  }
+
+  .menu-abierto .enlaces-navegacion {
+    transform: none;
+    visibility: visible;
+    box-shadow: 0 0 0 100vmax rgba(46, 26, 24, 0.55);
+    transition-delay: 0s;
+  }
+
+  .enlaces-navegacion a {
+    font-size: 1rem;
+  }
+
+  /* los enlaces entran uno tras otro al abrir el panel */
+  .menu-abierto .enlaces-navegacion li {
+    animation: subir 0.5s var(--curva) backwards;
+  }
+
+  .menu-abierto .enlaces-navegacion li:nth-child(1) { animation-delay: 0.1s; }
+  .menu-abierto .enlaces-navegacion li:nth-child(2) { animation-delay: 0.15s; }
+  .menu-abierto .enlaces-navegacion li:nth-child(3) { animation-delay: 0.2s; }
+  .menu-abierto .enlaces-navegacion li:nth-child(4) { animation-delay: 0.25s; }
+  .menu-abierto .enlaces-navegacion li:nth-child(5) { animation-delay: 0.3s; }
+  .menu-abierto .enlaces-navegacion li:nth-child(6) { animation-delay: 0.35s; }
+
+  /* con el menú abierto la página no se desplaza y el encabezado queda encima de todo */
+  .menu-abierto {
+    overflow: hidden;
+  }
+
+  .menu-abierto .encabezado {
+    z-index: 30;
+  }
+}
+
+@media (max-width: 640px) {
+  .navegacion {
+    padding: 0.7rem 1rem;
   }
 
   .hero {
-    min-height: 540px;
-    padding: 3rem 1rem 5rem;
+    min-height: 600px;
+    padding: 6.5rem 1rem 5rem;
   }
 
   .hero::after {
@@ -1418,6 +1876,25 @@ button {
 
   .ventajas {
     padding: 2.5rem 1rem 0;
+  }
+
+  /* nosotros en una sola columna y centrado */
+  .nosotros {
+    gap: 2rem;
+    text-align: center;
+  }
+
+  .nosotros-collage {
+    max-width: 320px;
+  }
+
+  .cifras {
+    justify-content: center;
+    gap: 1rem 1.75rem;
+  }
+
+  .cinta {
+    margin-top: 2.5rem;
   }
 
   /* pie en una sola columna y centrado */

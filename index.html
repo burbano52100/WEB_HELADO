@@ -9,10 +9,10 @@
   <meta name="theme-color" content="#fff9f2">
   <meta name="description" content="Helados artesanales naturales: descubre nuestros sabores y haz tu pedido por WhatsApp.">
   <title>web helados | sabores artesanales</title>
-  <!-- tipografía de títulos (si no hay internet se usa georgia) -->
+  <!-- tipografía de títulos: calistoga, redonda y gruesa (si no hay internet se usa georgia) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..600,0..100&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Calistoga&display=swap">
   <link rel="stylesheet" href="css/styles.css">
   <!-- activa las animaciones de revelado solo si javascript funciona -->
   <script>document.documentElement.classList.add("con-js");</script>
@@ -26,9 +26,14 @@
   <header class="encabezado">
     <nav class="navegacion">
       <a class="logo" href="#inicio">web<span>helados</span></a>
-      <ul class="enlaces-navegacion">
+      <!-- botón del menú en celulares y tabletas: abre el panel lateral (js/app.js) -->
+      <button class="menu-boton" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="abrir menú"><span></span></button>
+      <ul class="enlaces-navegacion" id="menu-principal">
         <li><a href="#inicio">inicio</a></li>
+        <li><a href="#nosotros">nosotros</a></li>
         <li><a href="#sabores">sabores</a></li>
+        <li><a href="#eventos">eventos</a></li>
+        <li><a href="#distribuidores">distribuidores</a></li>
         <li><button class="enlace-contacto" type="button" aria-haspopup="dialog" data-abrir-contacto>contacto</button></li>
       </ul>
     </nav>
@@ -94,6 +99,38 @@
 
 
 
+    <!-- cinta de sabores: js/app.js la llena con la lista de productos y se desliza sin parar -->
+    <div class="cinta" aria-hidden="true">
+      <div id="cinta-sabores" class="cinta-pista"></div>
+    </div>
+
+
+
+    <!-- sección nosotros: la historia del negocio (cambia estos textos por la historia real) -->
+    <section id="nosotros" class="seccion nosotros">
+      <!-- tres helados que flotan sobre un círculo suave -->
+      <div class="nosotros-collage revelar" aria-hidden="true">
+        <img src="imagenes/sabores/fresa.png" alt="" width="400" height="400" loading="lazy">
+        <img src="imagenes/sabores/chocolate.png" alt="" width="400" height="400" loading="lazy">
+        <img src="imagenes/sabores/mango_maduro.png" alt="" width="400" height="400" loading="lazy">
+      </div>
+
+      <div class="nosotros-texto revelar">
+        <span class="etiqueta">nuestra historia</span>
+        <h2>hechos en casa, desde el primer día</h2>
+        <p>web helados nació en una cocina de casa, con una máquina pequeña y las ganas de hacer helados como los de antes: con fruta de verdad, leche fresca y paciencia.</p>
+        <p>hoy seguimos igual. preparamos cada tanda a mano, probamos cada sabor antes de servirlo y escuchamos lo que nos piden para inventar el siguiente.</p>
+        <!-- cifras que cuentan desde cero al aparecer; "sabores" se calcula solo con la lista de productos -->
+        <ul class="cifras">
+          <li><strong data-contar="sabores">18</strong> sabores en carta</li>
+          <li><strong data-contar="100" data-sufijo="%">100%</strong> hecho a mano</li>
+          <li><strong data-contar="7">7</strong> días a la semana</li>
+        </ul>
+      </div>
+    </section>
+
+
+
     <!-- sección sabores: las tarjetas se generan desde js/app.js -->
     <section id="sabores" class="seccion">
       <div class="cabecera-seccion revelar">
@@ -110,6 +147,65 @@
           <p class="llamado-titulo">pídelo hoy y endulza tu día</p>
         </div>
         <button class="boton" type="button" aria-haspopup="dialog" data-abrir-contacto>hacer mi pedido</button>
+      </div>
+    </section>
+
+
+
+    <!-- sección eventos: pedidos para celebraciones (ajusta las opciones a lo que ofrece el negocio) -->
+    <section id="eventos" class="seccion">
+      <div class="cabecera-seccion revelar">
+        <span class="etiqueta">para tus celebraciones</span>
+        <h2>llevamos el helado a tu evento</h2>
+        <p>armamos pedidos a la medida para que cada invitado elija su sabor favorito.</p>
+      </div>
+
+      <!-- usa las mismas tarjetas de las ventajas: los íconos también se dibujan solos -->
+      <div class="ventajas eventos-opciones">
+        <article class="ventaja revelar">
+          <span class="ventaja-icono" aria-hidden="true">
+            <!-- pastel con vela -->
+            <svg viewBox="0 0 24 24"><path pathLength="1" d="M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7"/><path pathLength="1" d="M3 21h18"/><path pathLength="1" d="M5 16c2 1.5 3.5 1.5 5 0s3.5-1.5 5 0 3 1.5 4 0"/><path pathLength="1" d="M12 12V8"/><path pathLength="1" d="M12 4c1 1 1 2.2 0 3-1-.8-1-2 0-3Z"/></svg>
+          </span>
+          <h3>cumpleaños</h3>
+          <p>helado por porciones para grandes y chicos.</p>
+        </article>
+
+        <article class="ventaja revelar">
+          <span class="ventaja-icono" aria-hidden="true">
+            <!-- edificio -->
+            <svg viewBox="0 0 24 24"><path pathLength="1" d="M5 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16"/><path pathLength="1" d="M15 10h3a1 1 0 0 1 1 1v10"/><path pathLength="1" d="M3 21h18"/><path pathLength="1" d="M8 8h4M8 12h4M8 16h4"/></svg>
+          </span>
+          <h3>empresas</h3>
+          <p>reuniones, lanzamientos y detalles para tu equipo.</p>
+        </article>
+
+        <article class="ventaja revelar">
+          <span class="ventaja-icono" aria-hidden="true">
+            <!-- copa de helado -->
+            <svg viewBox="0 0 24 24"><path pathLength="1" d="M7 10a2.5 2.5 0 0 1 5-1 2.5 2.5 0 0 1 5 1"/><path pathLength="1" d="M5 10h14a7 7 0 0 1-14 0Z"/><path pathLength="1" d="M12 17v4"/><path pathLength="1" d="M8 21h8"/></svg>
+          </span>
+          <h3>mesas de postres</h3>
+          <p>una mesa de helados para bodas, quinces y bautizos.</p>
+        </article>
+      </div>
+
+      <div class="eventos-accion revelar">
+        <a class="boton" href="https://wa.me/573159959845?text=hola%2C%20quiero%20cotizar%20helados%20para%20un%20evento" target="_blank" rel="noopener">cotizar mi evento</a>
+      </div>
+    </section>
+
+
+
+    <!-- sección distribuidores: invitación a negocios (ajusta el texto a las condiciones reales) -->
+    <section id="distribuidores" class="seccion distribuidores">
+      <div class="llamado llamado-oscuro revelar">
+        <div>
+          <span class="etiqueta">para negocios</span>
+          <h2 class="llamado-titulo">vende nuestros helados en tu negocio</h2>
+          <p>si tienes una cafetería, tienda o restaurante, te llevamos helado artesanal fresco con precios especiales por cantidad.</p>
+        </div>
+        <a class="boton" href="https://wa.me/573159959845?text=hola%2C%20quiero%20ser%20distribuidor%20de%20sus%20helados" target="_blank" rel="noopener">quiero ser distribuidor</a>
       </div>
     </section>
   </main>
@@ -130,6 +226,21 @@
       <li><a href="https://www.tiktok.com/@BI_CRACK" target="_blank" rel="noopener"><img src="imagenes/redes/tiktok.png" alt="" class="icono-red" width="34" height="34">tiktok: @webhelados</a></li>
       <li><a href="https://www.instagram.com/webhelados" target="_blank" rel="noopener"><img src="imagenes/redes/instagram.png" alt="" class="icono-red" width="34" height="34">instagram: @webhelados</a></li>
     </ul>
+  </dialog>
+
+
+
+  <!-- ventana de sabor: js/app.js la llena con el sabor que se tocó en la carta -->
+  <dialog id="modal-sabor" class="modal-contacto modal-sabor" aria-labelledby="titulo-sabor">
+    <button class="cerrar-contacto" type="button" aria-label="cerrar">&times;</button>
+    <div class="sabor-foto">
+      <img class="sabor-imagen" alt="" width="400" height="400">
+    </div>
+    <span class="etiqueta">nuestra carta</span>
+    <h2 id="titulo-sabor">sabor</h2>
+    <p class="modal-descripcion"></p>
+    <p class="sabor-precio"></p>
+    <a class="boton boton-whatsapp" href="https://wa.me/573159959845" target="_blank" rel="noopener">pedir por whatsapp</a>
   </dialog>
 
 
